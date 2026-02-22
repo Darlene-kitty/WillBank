@@ -3,6 +3,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useColorScheme as useDeviceColorScheme } from 'react-native';
 
 interface ThemeContextType {
+  theme: ColorScheme;
   colorScheme: ColorScheme;
   colors: typeof Colors.light;
   toggleTheme: () => void;
@@ -33,7 +34,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <ThemeContext.Provider value={{ colorScheme, colors, toggleTheme, setTheme }}>
+    <ThemeContext.Provider value={{ theme: colorScheme, colorScheme, colors, toggleTheme, setTheme }}>
       {children}
     </ThemeContext.Provider>
   );

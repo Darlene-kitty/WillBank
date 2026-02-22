@@ -7,18 +7,27 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+interface ChartDataItem {
+  label: string;
+  value: number;
+  color: string;
+}
+
 interface AnimatedChartProps {
-  data: number[];
+  data: number[] | ChartDataItem[];
   color?: string;
   height?: number;
 }
 
 export function AnimatedChart({ data, color = '#3B9EFF', height = 150 }: AnimatedChartProps) {
-  const maxValue = Math.max(...data);
+  const values = Array.isArray(data) && data.length > 0 && typeof data[0] === 'object' 
+    ? (data as ChartDataItem[]).map(item => item.value)
+    : data as number[];
+  const maxValue = Math.max(...values);
 
   return (
     <View style={[styles.container, { height }]}>
-      {data.map((value, index) => (
+      {values.map((value, index) => (
         <ChartBar
           key={index}
           value={value}

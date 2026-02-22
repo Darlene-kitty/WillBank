@@ -1,55 +1,88 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './register.component.html',
   styleUrls: ['./register.component.scss']
 })
-export class RegisterComponent {
-  credentials = {
-    firstName: '',
-    lastName: '',
-    email: '',
-    password: '',
-    confirmPassword: ''
-  };
-  
+export class RegisterComponent implements OnInit {
+  registerForm!: FormGroup;
   loading = false;
-  error = '';
+  errorMessage = '';
+  successMessage = '';
   showPassword = false;
   showConfirmPassword = false;
 
-  constructor(private router: Router) {}
+  constructor(
+    private fb: FormBuilder,
+    private authService: AuthService,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    this.registerForm = this.fb.group({
+      firstName: ['', [Validators.required, Validators.minLength(2)]],
+      lastName: ['', [Validators.required, Validators.minLength(2)]],
+      email: ['', [Validators.required, Validators.email]],
+      phone: ['', [Validators.required, Validators.pattern(/^[+]?[\d\s-()]+$/)]],
+      address: ['', [Validators.required, Validators.minLength(5)]],
+      cin: ['', [Validators.required, Validators.minLength(5)]],
+      password: ['', [Validators.required, Validators.minLength(6)]],
+      confirmPassword: ['', [Validators.required]]
+    }, {
+      validators: this.passwordMatchValidator
+    });
+  }
+
+  passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
+    const password = control.get('password');
+    const confirmPassword = control.get('confirmPassword');
+
+    if (!password || !confirmPassword) {
+      return null;
+    }
+
+    return password.value === confirmPassword.value ? null : { passwordMismatch: true };
+  }
 
   onSubmit(): void {
-    if (!this.credentials.firstName || !this.credentials.lastName || 
-        !this.credentials.email || !this.credentials.password) {
-      this.error = 'Veuillez remplir tous les champs';
-      return;
-    }
-
-    if (this.credentials.password !== this.credentials.confirmPassword) {
-      this.error = 'Les mots de passe ne correspondent pas';
-      return;
-    }
-
-    if (this.credentials.password.length < 8) {
-      this.error = 'Le mot de passe doit contenir au moins 8 caractères';
+    if (this.registerForm.invalid) {
+      this.registerForm.markAllAsTouched();
       return;
     }
 
     this.loading = true;
-    this.error = '';
+    this.errorMessage = '';
+    this.successMessage = '';
 
-    // Simulation d'inscription
-    setTimeout(() => {
-      this.router.navigate(['/login']);
-    }, 1000);
+    const registerData = {
+      firstName: this.registerForm.value.firstName,
+      lastName: this.registerForm.value.lastName,
+      email: this.registerForm.value.email,
+      phone: this.registerForm.value.phone,
+      address: this.registerForm.value.address,
+      cin: this.registerForm.value.cin,
+      password: this.registerForm.value.password
+    };
+
+    this.authService.register(registerData).subscribe({
+      next: () => {
+        this.successMessage = 'Inscription réussie ! Redirection vers la connexion...';
+        setTimeout(() => {
+          this.router.navigate(['/login']);
+        }, 2000);
+      },
+      error: (err: any) => {
+        this.errorMessage = err.error?.message || 'Erreur lors de l\'inscription';
+        this.loading = false;
+      }
+    });
   }
 
   togglePassword(): void {

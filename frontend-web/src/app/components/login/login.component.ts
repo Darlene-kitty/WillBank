@@ -1,46 +1,55 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { AuthService, LoginRequest } from '../../services/auth.service';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Router, RouterModule } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
-export class LoginComponent {
-  credentials: LoginRequest = {
-    email: '',
-    password: ''
-  };
-  
+export class LoginComponent implements OnInit {
+  loginForm!: FormGroup;
   loading = false;
-  error = '';
+  errorMessage = '';
   showPassword = false;
 
   constructor(
+    private fb: FormBuilder,
     private authService: AuthService,
     private router: Router
   ) {}
 
+  ngOnInit(): void {
+    this.loginForm = this.fb.group({
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required, Validators.minLength(6)]]
+    });
+  }
+
   onSubmit(): void {
-    if (!this.credentials.email || !this.credentials.password) {
-      this.error = 'Veuillez remplir tous les champs';
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
       return;
     }
 
     this.loading = true;
-    this.error = '';
+    this.errorMessage = '';
 
-    this.authService.login(this.credentials).subscribe({
+    const credentials = {
+      email: this.loginForm.value.email,
+      password: this.loginForm.value.password
+    };
+
+    this.authService.login(credentials).subscribe({
       next: () => {
         this.router.navigate(['/dashboard']);
       },
       error: (err) => {
-        this.error = err.message || 'Échec de la connexion';
+        this.errorMessage = err.error?.message || 'Email ou mot de passe incorrect';
         this.loading = false;
       }
     });

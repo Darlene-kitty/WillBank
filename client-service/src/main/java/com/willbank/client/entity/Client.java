@@ -79,9 +79,8 @@ public class Client {
     }
     
     public enum ClientRole {
-        CLIENT,
-        ADMIN,
-        AGENT
+        CLIENT,  // Accès mobile uniquement
+        ADMIN    // Accès web uniquement
     }
     
     public enum ClientStatus {

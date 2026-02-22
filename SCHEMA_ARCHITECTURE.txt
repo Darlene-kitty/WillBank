@@ -1,0 +1,178 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                    ARCHITECTURE ACTUELLE - WILLBANK                        ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         BASES DE DONNÉES                                 │
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐
+│   client_db      │  │   account_db     │  │  transaction_db  │
+├──────────────────┤  ├──────────────────┤  ├──────────────────┤
+│ ┌──────────────┐ │  │ ┌──────────────┐ │  │ ┌──────────────┐ │
+│ │   clients    │ │  │ │   accounts   │ │  │ │ transactions │ │
+│ ├──────────────┤ │  │ ├──────────────┤ │  │ ├──────────────┤ │
+│ │ id           │ │  │ │ id           │ │  │ │ id           │ │
+│ │ first_name   │ │  │ │ account_num  │ │  │ │ type         │ │
+│ │ last_name    │ │  │ │ balance      │ │  │ │ amount       │ │
+│ │ email        │ │  │ │ type         │ │  │ │ source_id    │ │
+│ │ password     │ │  │ │ client_id    │ │  │ │ dest_id      │ │
+│ │ phone        │ │  │ │ status       │ │  │ │ status       │ │
+│ │ address      │ │  │ └──────────────┘ │  │ └──────────────┘ │
+│ │ cin          │ │  └──────────────────┘  └──────────────────┘
+│ │ role ◄───────┼─── CLIENT / ADMIN / AGENT
+│ │ status       │ │
+│ │ fcm_token    │ │
+│ └──────────────┘ │
+└──────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    PATTERN: SINGLE TABLE INHERITANCE                     │
+└─────────────────────────────────────────────────────────────────────────┘
+
+                            ┌─────────────┐
+                            │   clients   │
+                            │   (table)   │
+                            └──────┬──────┘
+                                   │
+                    ┌──────────────┼──────────────┐
+                    │              │              │
+              ┌─────▼─────┐  ┌────▼────┐  ┌─────▼─────┐
+              │  CLIENT   │  │  ADMIN  │  │   AGENT   │
+              │ role='...'│  │role='...'│  │ role='...'│
+              └───────────┘  └─────────┘  └───────────┘
+                   │              │              │
+              App Mobile    Frontend Web   Frontend Web
+                                              (limité)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│              ARCHITECTURE ALTERNATIVE (Plus Complexe)                    │
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────┐         ┌──────────────────┐
+│     bankdb       │         │    client_db     │
+├──────────────────┤         ├──────────────────┤
+│ ┌──────────────┐ │         │ ┌──────────────┐ │
+│ │    users     │ │         │ │   clients    │ │
+│ ├──────────────┤ │         │ ├──────────────┤ │
+│ │ id           │ │         │ │ id           │ │
+│ │ email        │ │         │ │ first_name   │ │
+│ │ password     │ │         │ │ last_name    │ │
+│ │ role         │ │         │ │ phone        │ │
+│ │ status       │ │         │ │ address      │ │
+│ │ client_id ───┼─┼────────►│ │ cin          │ │
+│ └──────────────┘ │         │ └──────────────┘ │
+└──────────────────┘         └──────────────────┘
+        │                            │
+        │ Authentification           │ Données métier
+        │                            │
+
+Avantages: Séparation auth/données, plus sécurisé
+Inconvénients: Plus complexe, nécessite jointures
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         FLUX D'AUTHENTIFICATION                          │
+└─────────────────────────────────────────────────────────────────────────┘
+
+1. Login Request
+   ┌──────────┐
+   │ Frontend │ POST /api/auth/login
+   └────┬─────┘ {email, password}
+        │
+        ▼
+   ┌────────────────┐
+   │  API Gateway   │ Port 8080
+   └────┬───────────┘
+        │
+        ▼
+   ┌────────────────┐
+   │ Client Service │ Port 8081
+   └────┬───────────┘
+        │
+        ▼
+   ┌────────────────┐
+   │  client_db     │
+   │  SELECT *      │
+   │  FROM clients  │
+   │  WHERE email   │
+   │  AND role      │ ◄─── Vérification du rôle ici
+   └────┬───────────┘
+        │
+        ▼
+   ┌────────────────┐
+   │  JWT Token     │
+   │  + Client Info │
+   └────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    COMPARAISON DES ARCHITECTURES                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────┬──────────────────┬──────────────────────────────┐
+│     Critère         │  Actuelle (1 DB) │  Alternative (2 DB)          │
+├─────────────────────┼──────────────────┼──────────────────────────────┤
+│ Complexité          │ ★☆☆ Simple       │ ★★☆ Moyenne                  │
+│ Performance         │ ★★★ Excellente   │ ★★☆ Bonne (jointures)        │
+│ Sécurité            │ ★★☆ Bonne        │ ★★★ Excellente               │
+│ Maintenabilité      │ ★★★ Facile       │ ★★☆ Moyenne                  │
+│ Temps de dev        │ ★★★ Rapide       │ ★☆☆ Long                     │
+│ Scalabilité         │ ★★☆ Limitée      │ ★★★ Excellente               │
+└─────────────────────┴──────────────────┴──────────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                            RECOMMANDATION                                │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Pour votre projet WillBank:
+
+✅ GARDER L'ARCHITECTURE ACTUELLE (client_db.clients avec role)
+
+Raisons:
+  • Simple et fonctionnelle
+  • Répond aux besoins actuels
+  • Facile à maintenir
+  • Performante (pas de jointures)
+  • Appropriée pour un MVP/projet académique
+
+❌ NE PAS créer bankdb.users SAUF SI:
+  • Projet en production avec exigences strictes
+  • Besoin de séparer auth et données métier
+  • Équipe dédiée à la maintenance
+  • Temps de développement disponible
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         STRUCTURE ACTUELLE                               │
+└─────────────────────────────────────────────────────────────────────────┘
+
+WillBank/
+├── client-service/
+│   └── client_db
+│       └── clients (avec role: CLIENT/ADMIN/AGENT) ◄── Tous les users ici
+├── account-service/
+│   └── account_db
+│       └── accounts
+├── transaction-service/
+│   └── transaction_db
+│       └── transactions
+└── notification-service/
+    └── notification_db
+        └── notifications
+
+Pas de bankdb.users car:
+  → Pattern Single Table Inheritance
+  → Simplicité architecturale
+  → Authentification centralisée dans client-service
+
+╚════════════════════════════════════════════════════════════════════════════╝

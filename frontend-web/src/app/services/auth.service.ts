@@ -1,17 +1,41 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, of } from 'rxjs';
-import { delay, tap } from 'rxjs/operators';
+import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 export interface User {
   id: number;
   email: string;
   firstName: string;
   lastName: string;
-  role: 'CLIENT' | 'ADMIN';
+  role: 'CLIENT' | 'ADMIN' | 'AGENT';
+  phone?: string;
+  address?: string;
+  cin?: string;
+  status?: string;
 }
 
 export interface LoginRequest {
   email: string;
+  password: string;
+}
+
+export interface AuthResponse {
+  accessToken: string;
+  refreshToken: string;
+  tokenType: string;
+  expiresIn: number;
+  client: User;
+}
+
+export interface RegisterRequest {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  address: string;
+  cin: string;
   password: string;
 }
 
@@ -22,30 +46,32 @@ export class AuthService {
   private currentUserSubject = new BehaviorSubject<User | null>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
 
-  constructor() {
+  constructor(private http: HttpClient) {
     const storedUser = localStorage.getItem('currentUser');
     if (storedUser) {
       this.currentUserSubject.next(JSON.parse(storedUser));
     }
   }
 
-  login(credentials: LoginRequest): Observable<User> {
-    // Simulation d'authentification (à remplacer par un vrai appel API)
-    const mockUser: User = {
-      id: 1,
-      email: credentials.email,
-      firstName: 'Ahmed',
-      lastName: 'Alami',
-      role: 'CLIENT'
-    };
-
-    return of(mockUser).pipe(
-      delay(1000),
-      tap(user => {
-        localStorage.setItem('currentUser', JSON.stringify(user));
-        localStorage.setItem('token', 'mock-jwt-token');
-        this.currentUserSubject.next(user);
+  login(credentials: LoginRequest): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(
+      `${environment.apiUrl}/api/auth/login`,
+      credentials
+    ).pipe(
+      tap(response => {
+        // Sauvegarder les tokens et les données utilisateur
+        localStorage.setItem('currentUser', JSON.stringify(response.client));
+        localStorage.setItem('token', response.accessToken);
+        localStorage.setItem('refreshToken', response.refreshToken);
+        this.currentUserSubject.next(response.client);
       })
+    );
+  }
+
+  register(data: RegisterRequest): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(
+      `${environment.apiUrl}/api/auth/register`,
+      data
     );
   }
 

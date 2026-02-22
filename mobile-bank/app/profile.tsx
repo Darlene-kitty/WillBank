@@ -273,6 +273,57 @@ export default function ProfileScreen() {
           </View>
         </View>
 
+        {/* Support */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Support</Text>
+          
+          <TouchableOpacity 
+            style={[styles.menuItem, { backgroundColor: colors.card }]}
+            onPress={() => router.push('/about-bank')}
+          >
+            <View style={styles.menuLeft}>
+              <View style={[styles.menuIcon, { backgroundColor: '#3B9EFF20' }]}>
+                <Ionicons name="information-circle" size={20} color="#3B9EFF" />
+              </View>
+              <Text style={[styles.menuLabel, { color: colors.text }]}>À propos de WillBank</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={[styles.menuItem, { backgroundColor: colors.card }]}
+            onPress={() => router.push('/contact-support')}
+          >
+            <View style={styles.menuLeft}>
+              <View style={[styles.menuIcon, { backgroundColor: '#34C75920' }]}>
+                <Ionicons name="help-circle" size={20} color="#34C759" />
+              </View>
+              <Text style={[styles.menuLabel, { color: colors.text }]}>Centre d&apos;aide</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+          </TouchableOpacity>
+
+          <TouchableOpacity style={[styles.menuItem, { backgroundColor: colors.card }]}>
+            <View style={styles.menuLeft}>
+              <View style={[styles.menuIcon, { backgroundColor: '#FF950020' }]}>
+                <Ionicons name="document-text" size={20} color="#FF9500" />
+              </View>
+              <Text style={[styles.menuLabel, { color: colors.text }]}>Conditions d&apos;utilisation</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+          </TouchableOpacity>
+
+          <TouchableOpacity style={[styles.menuItem, { backgroundColor: colors.card }]}>
+            <View style={styles.menuLeft}>
+              <View style={[styles.menuIcon, { backgroundColor: '#FF3B3020' }]}>
+                <Ionicons name="shield-checkmark" size={20} color="#FF3B30" />
+              </View>
+              <Text style={[styles.menuLabel, { color: colors.text }]}>Politique de confidentialité</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+          </TouchableOpacity>
+        </View>
+
         {/* Logout Button */}
         <TouchableOpacity 
           style={styles.logoutButton}

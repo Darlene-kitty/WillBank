@@ -102,7 +102,7 @@ export default function TransferSuccessScreen() {
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.homeButton} onPress={handleClose}>
-          <Text style={styles.homeButtonText}>Retourner à l'accueil</Text>
+          <Text style={styles.homeButtonText}>Retourner à l&apos;accueil</Text>
         </TouchableOpacity>
       </View>
     </View>

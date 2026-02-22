@@ -108,7 +108,7 @@ export default function AccountDetailsScreen() {
             onPress={() => router.push('/transaction-history')}
           >
             <Ionicons name="receipt-outline" size={20} color="#fff" />
-            <Text style={styles.historyButtonText}>Voir l'historique des transactions</Text>
+            <Text style={styles.historyButtonText}>Voir l&apos;historique des transactions</Text>
           </Pressable>
         </Animated.View>
 

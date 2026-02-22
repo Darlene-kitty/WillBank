@@ -20,8 +20,8 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    username: ${MAIL_USERNAME:test@example.com}
-    password: ${MAIL_PASSWORD:test}
+    username: ${MAIL_USERNAME:jacky.kouang@saintjeaningenieur.org}
+    password: ${MAIL_PASSWORD:uvkb ltoz uuhx tizv}
     properties:
       mail:
         smtp:
@@ -29,9 +29,9 @@ spring:
           starttls:
             enable: true
             required: true
-          connectiontimeout: 5000
-          timeout: 5000
-          writetimeout: 5000
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
         debug: true
     default-encoding: UTF-8
     # Pour désactiver l'envoi réel pendant les tests
@@ -49,6 +49,17 @@ management:
     web:
       exposure:
         include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+  health:
+    defaults:
+      enabled: true
+    db:
+      enabled: true
+    mail:
+      enabled: false
 
 springdoc:
   api-docs:

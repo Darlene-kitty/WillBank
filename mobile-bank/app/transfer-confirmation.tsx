@@ -67,7 +67,7 @@ export default function TransferConfirmationScreen() {
           <View style={styles.separator} />
 
           <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Date d'exécution</Text>
+            <Text style={styles.detailLabel}>Date d&apos;exécution</Text>
             <Text style={styles.detailValue}>Immédiat</Text>
           </View>
 

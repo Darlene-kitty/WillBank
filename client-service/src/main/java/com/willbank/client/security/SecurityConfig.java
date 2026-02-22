@@ -48,6 +48,7 @@ public class SecurityConfig {
                                 "/v3/api-docs/**"
                         ).permitAll()
                         .requestMatchers("/api/clients/**").hasAnyRole("CLIENT", "ADMIN", "AGENT")
+                        .requestMatchers("/api/**").denyAll()  // Deny other API paths that don't belong to this service
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session

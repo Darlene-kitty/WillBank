@@ -2,24 +2,46 @@
   <app-sidebar></app-sidebar>
   
   <div class="dashboard-main">
+    <!-- Modern Header -->
     <div class="dashboard-header">
-    <div class="header-left">
-      <h1>WillBank</h1>
-      <p class="greeting">Bonjour, {{ dashboard?.client?.firstName || 'Client' }} 👋</p>
+      <div class="header-left">
+        <h1>Dashboard</h1>
+        <p class="greeting">Hello, {{ dashboard?.client?.firstName || 'Client' }} 👋</p>
+      </div>
+      <div class="header-right">
+        <div class="search-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input type="text" placeholder="Search placeholder">
+        </div>
+        <button class="icon-btn" (click)="toggleNotificationPanel()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          @if (unreadNotificationCount > 0) {
+            <span class="badge">{{ unreadNotificationCount }}</span>
+          }
+        </button>
+        <button class="icon-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </button>
+        <div class="user-profile">
+          <div class="user-avatar">{{ dashboard?.client?.firstName?.charAt(0) || 'A' }}</div>
+          <div class="user-info">
+            <span class="user-name">{{ dashboard?.client?.firstName || 'Admin' }} {{ dashboard?.client?.lastName || 'User' }}</span>
+            <span class="user-role">Admin</span>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+      </div>
     </div>
-    <div class="header-right">
-      <button class="icon-btn notification-btn" (click)="toggleNotificationPanel()">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-        </svg>
-        @if (unreadNotificationCount > 0) {
-          <span class="badge">{{ unreadNotificationCount }}</span>
-        }
-      </button>
-      <div class="user-avatar">{{ dashboard?.client?.firstName?.charAt(0) || 'U' }}{{ dashboard?.client?.lastName?.charAt(0) || 'S' }}</div>
-    </div>
-  </div>
 
   @if (showNotificationPanel) {
     <app-notification-panel (close)="closeNotificationPanel()"></app-notification-panel>
@@ -38,63 +60,104 @@
 
   @if (!loading && dashboard) {
     <div class="dashboard-content">
-      <!-- Stats Cards Grid -->
-      <div class="stats-grid">
-        <!-- Solde Total Card -->
-        <div class="stat-card primary-card">
-          <div class="card-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
-              <line x1="1" y1="10" x2="23" y2="10"/>
-            </svg>
+      <!-- Top Row: Main Balance Card + Stats -->
+      <div class="top-row">
+        <!-- Main Balance Card (Coinest Style) -->
+        <div class="balance-card-main">
+          <div class="balance-card-header">
+            <div class="card-logo">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                <rect x="2" y="6" width="20" height="12" rx="2"/>
+                <circle cx="7" cy="12" r="2"/>
+                <circle cx="17" cy="12" r="2"/>
+              </svg>
+            </div>
+            <button class="card-menu-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+                <circle cx="12" cy="5" r="1.5"/>
+                <circle cx="12" cy="12" r="1.5"/>
+                <circle cx="12" cy="19" r="1.5"/>
+              </svg>
+            </button>
           </div>
-          <div class="trend-icon up">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
-              <polyline points="17 6 23 6 23 12"/>
-            </svg>
+          <div class="balance-card-content">
+            <h3 class="balance-card-name">{{ dashboard.client.firstName || 'Admin' }} {{ dashboard.client.lastName || 'User' }}</h3>
+            <p class="balance-card-label">Balance Amount</p>
+            <h2 class="balance-card-amount">${{ dashboard.totalBalance | number:'1.0-0' }}</h2>
+            <div class="balance-card-footer">
+              <div class="balance-card-info">
+                <span class="info-label">EUR</span>
+                <span class="info-value">11.29</span>
+              </div>
+              <div class="balance-card-info">
+                <span class="info-label">GBP</span>
+                <span class="info-value">3.21</span>
+              </div>
+            </div>
           </div>
-          <p class="card-label">Solde Total</p>
-          <h2 class="card-value">{{ dashboard.totalBalance | number:'1.2-2' }} MAD</h2>
-          <p class="card-trend">+{{ monthlyGrowth }}% ce mois</p>
+          <div class="balance-card-actions">
+            <button class="action-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="16"/>
+                <line x1="8" y1="12" x2="16" y2="12"/>
+              </svg>
+              <span>Top Up</span>
+            </button>
+            <button class="action-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+                <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+                <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+              </svg>
+              <span>Transfer</span>
+            </button>
+            <button class="action-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Request</span>
+            </button>
+            <button class="action-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+              <span>History</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Revenus Card -->
-        <div class="stat-card white-card">
-          <div class="card-icon-small green">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <line x1="12" y1="19" x2="12" y2="5"/>
-              <polyline points="5 12 12 5 19 12"/>
-            </svg>
+        <!-- Stats Cards -->
+        <div class="stats-cards-grid">
+          <!-- Total Income -->
+          <div class="stat-card-modern green">
+            <div class="stat-card-header">
+              <span class="stat-badge green">+3.08%</span>
+            </div>
+            <h3 class="stat-value">${{ totalIncome | number:'1.0-0' }}</h3>
+            <p class="stat-label">Total Income</p>
           </div>
-          <div class="trend-badge green">+100%</div>
-          <p class="card-label">Revenus ce mois</p>
-          <h3 class="card-value-medium">+{{ totalIncome | number:'1.2-2' }} MAD</h3>
-        </div>
 
-        <!-- Dépenses Card -->
-        <div class="stat-card white-card">
-          <div class="card-icon-small red">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <line x1="12" y1="5" x2="12" y2="19"/>
-              <polyline points="19 12 12 19 5 12"/>
-            </svg>
+          <!-- Total Expense -->
+          <div class="stat-card-modern pink">
+            <div class="stat-card-header">
+              <span class="stat-badge pink">+0.08%</span>
+            </div>
+            <h3 class="stat-value">${{ totalExpenses | number:'1.0-0' }}</h3>
+            <p class="stat-label">Total Expense</p>
           </div>
-          <div class="trend-badge red">-5.2%</div>
-          <p class="card-label">Dépenses ce mois</p>
-          <h3 class="card-value-medium">-{{ totalExpenses | number:'1.2-2' }} MAD</h3>
-        </div>
 
-        <!-- Taux d'épargne Card -->
-        <div class="stat-card purple-card">
-          <div class="card-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <circle cx="12" cy="12" r="10"/>
-              <polyline points="12 6 12 12 16 14"/>
-            </svg>
+          <!-- Total Savings -->
+          <div class="stat-card-modern blue">
+            <div class="stat-card-header">
+              <span class="stat-badge blue">+0.18%</span>
+            </div>
+            <h3 class="stat-value">${{ (dashboard.totalBalance - totalExpenses) | number:'1.0-0' }}</h3>
+            <p class="stat-label">Total Savings</p>
           </div>
-          <p class="card-label">Taux d'épargne</p>
-          <h2 class="card-value">{{ getSavingsRate() }}%</h2>
         </div>
       </div>
 
