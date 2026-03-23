@@ -120,3 +120,6 @@ gmail-credentials.txt
 client-service/src/main/resources/serviceAccountKey.json
 **/serviceAccountKey.json
 **/firebase-adminsdk-*.json
+
+# Snyk Security Extension - AI Rules (auto-generated)
+.github/instructions/snyk_rules.instructions.md

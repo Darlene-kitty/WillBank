@@ -42,43 +42,6 @@ export default function NotificationsScreen() {
             notif.type === 'SECURITY' ? ['#FF3B30', '#CC2E26'] :
             notif.type === 'SYSTEM' ? ['#34C759', '#28A745'] : ['#FF9500', '#FF6B00']
   }));
-      message: 'Nouvelle connexion depuis iPhone 14 Pro',
-      time: 'Hier',
-      read: true,
-      icon: 'shield-checkmark',
-      colors: ['#0066FF', '#0052CC'],
-    },
-    {
-      id: 4,
-      type: 'info',
-      title: 'Relevé mensuel disponible',
-      message: 'Votre relevé de novembre est prêt',
-      time: 'Il y a 2 jours',
-      read: true,
-      icon: 'document-text',
-      colors: ['#667EEA', '#0066FF'],
-    },
-    {
-      id: 5,
-      type: 'promo',
-      title: 'Nouvelle fonctionnalité',
-      message: 'Découvrez les virements instantanés',
-      time: 'Il y a 3 jours',
-      read: true,
-      icon: 'sparkles',
-      colors: ['#FF9500', '#FF6B00'],
-    },
-    {
-      id: 6,
-      type: 'transaction',
-      title: 'Virement programmé',
-      message: 'Loyer de 750,00 € sera débité demain',
-      time: 'Il y a 5 jours',
-      read: true,
-      icon: 'calendar',
-      colors: ['#667EEA', '#0066FF'],
-    },
-  ]);
 
   const filteredNotifications = filter === 'all' 
     ? notifications 
